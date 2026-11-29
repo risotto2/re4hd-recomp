@@ -16,8 +16,12 @@ The first Release executable faulted on a guest read at 0x000001A4. The matching
 
 | Configuration | Result |
 | --- | --- |
-| Direct3D 12, default settings | Repeated PM4_DRAW_INDX failures. The driver reported vertex fetch constant 93 as 00000001 00000000. Black game window. |
+| Direct3D 12, default settings | Repeated PM4_DRAW_INDX failures. The driver reported vertex fetch constant 93 as 00000001 00000000. An early capture was black. A longer run reached the visible title screen. |
 | Direct3D 12, invalid fetch constants allowed | The repeated draw rejection disappeared. The game window remained black. |
 | Vulkan, invalid fetch constants allowed, keyboard enabled | The runtime logged 1280 by 720 presents and loaded title-related resources. The runtime console rendered over a black game window. |
 
-The permissive fetch setting is a diagnostic. Its effect on logging alone does not establish why the vertex buffer descriptor was invalid. The next rendering experiment should compare the fetch register bank immediately before the first failing draw with the writes that populate it. Inspect both the shader's selected slot and the buffer address and size. Check for an actual game frame before advancing the milestone. The SDK also reported a missing diagnostic shader mount and an XMA register warning. Their connection to the black frame is unknown.
+A later sample at the Direct3D 12 draw-state calculation showed a valid vertex-buffer descriptor in slot 93. The earlier warning describes a transient state. With default graphics settings the foreground game window displayed the Capcom and CRIWARE logos and the title screen. Allow startup to progress through the splash screens before judging a black frame. The SDK also reported a missing diagnostic shader mount and an XMA register warning.
+
+## Reproducibility
+
+A second build started in an empty output tree with no SDK or extracted assets. The preparation script downloaded and verified the SDK, extracted and verified the local disc, generated the translations during the CMake build, and linked the Windows executable. On Windows, an initial SDK directory rename failed with access denied. A bounded retry allowed a clean installation. The source-only Windows CI also exposed a test comparison between short and long paths for the same file. The test now resolves both paths.
