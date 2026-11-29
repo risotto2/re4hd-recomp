@@ -36,7 +36,7 @@ class PreparationTests(unittest.TestCase):
         (path / "data").write_bytes(b"synthetic asset")
 
     def dump(self, argv, check):
-        self.assertEqual(argv[:4], ["rexglue", "vfs", "dump", self.iso])
+        self.assertEqual(argv[:4], ["rexglue", "vfs", "dump", self.iso.resolve()])
         self.assertTrue(check)
         self.extract(argv[-1])
 
