@@ -1,0 +1,21 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "win-amd64",
+      "displayName": "RE4 HD for Windows x64",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/win-amd64",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/.local/sdk/win-amd64"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "win-amd64", "configurePreset": "win-amd64", "targets": ["re4hd"] }
+  ]
+}
