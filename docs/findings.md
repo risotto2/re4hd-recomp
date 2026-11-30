@@ -34,9 +34,18 @@ On the RTX 5050 Laptop GPU, the baseline initially presented a black window. It 
 
 The host hook at guest 0x8258D680 serializes calls that suspend another thread. Self-suspension takes the original path directly so a sleeping caller cannot retain the mutex. With the hook, the same keyboard and graphics settings reached the Capcom logo and the animated PRESS START prompt without a debugger. An automated Enter tap at the prompt yielded no visible menu in that trial. The startup draw warnings occurred on both builds. One comparison establishes the observed result, while the frequency of the stall across launches remains open.
 
+## Start input and New Game
+
+The keyboard test on 2026-11-30 used Windows x64 Release, Clang 20.1.8, ReXGlue 0.12.0 and default Direct3D 12 on the RTX 5050 Laptop GPU. The local diagnostic build used the title code from 71288b9 with the pinned disc and assets. A test helper sent timed key transitions through the SDL window event queue. A probe observed the original controller poll at guest address 0x8258F080 after it returned.
+
+At PRESS START, sending Return down and up together left the screen at the prompt. Player slot 0 never reported the Start bit in that trial. Holding Return for 350 ms produced button mask 0x0010, followed by neutral on release, and opened the storage warning. This reproduces how a brief automated tap can fall between controller polls. The ordinary release executable also reached the storage warning. The held-input comparison used the diagnostic build.
+
+For the offline route, acknowledge the storage warning with Space (A), choose No with S, then confirm with Space. The main menu appears with New Game highlighted. Select it and confirm Yes at the offline leaderboard warning to start the opening sequence.
+
+The opening sequence led to Leon standing on a wooded path, with his handgun and the HUD visible. Holding W for 2.3 seconds moved him toward the house and brought a nearby tree into the foreground. Releasing W returned the stick to neutral. Enter opened the inventory, which showed 10 rounds loaded and 20 spare. A second Enter returned to the forest at the new position. This run covered the first controllable scene on Direct3D 12. Some terrain edges showed stretched textures.
+
 ## Roadmap
 
-1. Repeat cold launches and verify Start with a held key and a controller. If the prompt keeps animating, check which player slot receives the Start bit at the guest input poll.
-2. Once the menu opens, select New Game. Record the first scene in which movement changes Leon's position and pause/resume works.
-3. Repeat that scene on Vulkan with the same inputs and default fetch validation. Compare missing or corrupt draws against Direct3D 12.
-4. Use a disposable profile to save at the first available typewriter, restart the executable, load the slot and verify the restored location and inventory.
+1. Compare the same starting position and terrain edges on Vulkan with default fetch validation.
+2. Use a disposable profile to save at the first available typewriter, restart the executable, load the slot and verify the restored location and inventory.
+3. Repeat the route with a physical controller and record startup reliability over multiple cold launches.

@@ -2,7 +2,7 @@
 
 This project statically recompiles the Xbox 360 edition of Resident Evil 4 HD from a local disc dump. ReXGlue translates the PowerPC executable into C++. Clang builds a native Windows executable, and the ReXGlue runtime supplies the console services and graphics drivers.
 
-**Current status.** A fresh Windows x64 build from the pinned disc succeeds. With default Direct3D 12 graphics the game displays the startup logos and reaches the PRESS START prompt. Opening the menu with keyboard input is the next verification milestone. See [the investigation log](docs/findings.md) for runtime coverage.
+**Current status.** A fresh Windows x64 build from the pinned disc succeeds. A local input test on default Direct3D 12 reached New Game, moved Leon along the opening forest path, and opened and closed his inventory. Vulkan gameplay and save/load remain unverified. See [the investigation log](docs/findings.md) for runtime coverage.
 
 ## Build and run
 
@@ -21,5 +21,7 @@ The executable, required DLLs and linker map land in `out/build/win-amd64/`. The
 ~~~powershell
 .\tools\run.cmd --hid.mnk_mode=true --hid.mnk_mouse=false
 ~~~
+
+At PRESS START, hold Enter briefly, then release it. The input test used about a third of a second. To try New Game without saving, acknowledge the storage warning with Space, choose No with S, and confirm with Space. Select New Game and accept the offline leaderboard notice.
 
 The repository contains build inputs, tools and investigation notes. Each contributor supplies their own disc image. Start with [AGENTS.md](AGENTS.md) for testing and review. The project uses [ReXGlue v0.12.0](https://github.com/rexglue/rexglue-sdk/releases/tag/v0.12.0). Original project files use the [BSD 3-Clause license](LICENSE). The SDK templates retain the [upstream notice](docs/LICENSE-ReXGlue.txt).
