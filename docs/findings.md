@@ -44,8 +44,22 @@ For the offline route, acknowledge the storage warning with Space (A), choose No
 
 The opening sequence led to Leon standing on a wooded path, with his handgun and the HUD visible. Holding W for 2.3 seconds moved him toward the house and brought a nearby tree into the foreground. Releasing W returned the stick to neutral. Enter opened the inventory, which showed 10 rounds loaded and 20 spare. A second Enter returned to the forest at the new position. This run covered the first controllable scene on Direct3D 12. Some terrain edges showed stretched textures.
 
+## Vulkan, storage and the first house
+
+On 2026-11-30 the same Windows x64 Release diagnostic build, pinned disc and RTX 5050 Laptop GPU ran with the options below. The runtime selected Vulkan and reported device API version 1.4.357. Both backend tests used default vertex fetch validation.
+
+~~~powershell
+.\tools\run.cmd --gpu.driver=vulkan --user_data_root=.local/vk-profile --hid.mnk_mode=true --hid.mnk_mouse=false
+~~~
+
+From New Game, holding W for 2.3 seconds moved Leon along the opening path toward the same tree and house seen on Direct3D 12. The stretched edges appeared along the same embankment on both backends. Continuing on Vulkan reached the fireplace cutscene and, on a second launch, the first fight. Leon fired the handgun and could move around the house after the fight.
+
+Selecting a storage device at startup with an empty disposable profile produced the game's save-success message. The profile contained a 1,047,188-byte `savedata.bin` and a 328-byte `game00_en.header`. Restarting with the same profile brought up the storage selection and overwrite warning again. This tested creation of the title's system data. A gameplay slot still needs a typewriter save and a successful load after restarting.
+
+After the fight, walking near the foot of the stairs left Leon stationary with three rounds loaded. The host input helper continued receiving movement and map commands. Returning focus to the game and holding the map key for 750 ms left the same scene on screen. A debugger sample showed guest routine `0x82520CD0` polling for worker completion and a thread waiting for a critical section from callback routine `0x825944C0`. The samples showed different worker threads over time. The cause and reproducibility of the stall remain open.
+
 ## Roadmap
 
-1. Compare the same starting position and terrain edges on Vulkan with default fetch validation.
+1. Repeat the post-fight route on a normal Release build and compare the two backends at the stairs. If the stall recurs, trace which worker must signal completion at guest `0x82520CD0`.
 2. Use a disposable profile to save at the first available typewriter, restart the executable, load the slot and verify the restored location and inventory.
 3. Repeat the route with a physical controller and record startup reliability over multiple cold launches.
