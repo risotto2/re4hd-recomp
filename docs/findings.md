@@ -25,3 +25,18 @@ A later sample at the Direct3D 12 draw-state calculation showed a valid vertex-b
 ## Reproducibility
 
 A second build started in an empty output tree with no SDK or extracted assets. The preparation script downloaded and verified the SDK, extracted and verified the local disc, generated the translations during the CMake build, and linked the Windows executable. On Windows, an initial SDK directory rename failed with access denied. A bounded retry allowed a clean installation. The source-only Windows CI also exposed a test comparison between short and long paths for the same file. The test now resolves both paths.
+
+## Startup thread suspension and title input
+
+On 2026-11-30, a fresh Release build of commit 103e167 used Clang 20.1.8, ReXGlue 0.12.0 and the verified disc and extraction for media ID 50C2E4F8, version 0.0.0.7. To reproduce, launch on Windows x64 with the default Direct3D 12 backend and the keyboard command in the README. Keep the game in the foreground through the splash screens.
+
+On the RTX 5050 Laptop GPU, the baseline initially presented a black window. It advanced through the CRIWARE logo and title artwork during a session that included debugger attaches. During a pause, two distinct thread stacks showed the same game executable return address above the SDK thread-suspension path, both inside Windows NtSuspendThread. Debugger attachment affects timing.
+
+The host hook at guest 0x8258D680 serializes calls that suspend another thread. Self-suspension takes the original path directly so a sleeping caller cannot retain the mutex. With the hook, the same keyboard and graphics settings reached the Capcom logo and the animated PRESS START prompt without a debugger. An automated Enter tap at the prompt yielded no visible menu in that trial. The startup draw warnings occurred on both builds. One comparison establishes the observed result, while the frequency of the stall across launches remains open.
+
+## Roadmap
+
+1. Repeat cold launches and verify Start with a held key and a controller. If the prompt keeps animating, check which player slot receives the Start bit at the guest input poll.
+2. Once the menu opens, select New Game. Record the first scene in which movement changes Leon's position and pause/resume works.
+3. Repeat that scene on Vulkan with the same inputs and default fetch validation. Compare missing or corrupt draws against Direct3D 12.
+4. Use a disposable profile to save at the first available typewriter, restart the executable, load the slot and verify the restored location and inventory.

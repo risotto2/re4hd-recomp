@@ -2,7 +2,7 @@
 
 This project statically recompiles the Xbox 360 edition of Resident Evil 4 HD from a local disc dump. ReXGlue translates the PowerPC executable into C++. Clang builds a native Windows executable, and the ReXGlue runtime supplies the console services and graphics drivers.
 
-**Current status.** A fresh Windows x64 build from the pinned disc succeeds. With default Direct3D 12 graphics the game displays the startup logos and the Resident Evil 4 title screen. See [the investigation log](docs/findings.md) for runtime coverage.
+**Current status.** A fresh Windows x64 build from the pinned disc succeeds. With default Direct3D 12 graphics the game displays the startup logos and reaches the PRESS START prompt. Opening the menu with keyboard input is the next verification milestone. See [the investigation log](docs/findings.md) for runtime coverage.
 
 ## Build and run
 
