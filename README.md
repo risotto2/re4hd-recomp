@@ -2,7 +2,7 @@
 
 This project statically recompiles the Xbox 360 edition of Resident Evil 4 HD from a local disc dump. ReXGlue translates the PowerPC executable into C++. Clang builds a native Windows executable, and the ReXGlue runtime supplies the console services and graphics drivers.
 
-**Current status.** New Game reached a controllable Leon on both Direct3D 12 and Vulkan in local keyboard tests. Both showed stretched terrain edges along the opening forest path. On Vulkan, Leon completed the first fight, then the game stopped responding near the stairs in the house. Typewriter saves and loading a gameplay slot remain unverified. See [the investigation log](docs/findings.md) for the test conditions.
+**Current status.** On Vulkan, Leon completed the first fight, climbed the stairs, escaped through the upstairs window and saved at the first Chapter 1-1 typewriter. A fresh Direct3D 12 process loaded that slot with the same inventory. Both backends show stretched terrain edges on the opening forest path. See [the investigation log](docs/findings.md) for test conditions and coverage.
 
 ## Build and run
 
@@ -23,5 +23,7 @@ The executable, required DLLs and linker map land in `out/build/win-amd64/`. The
 ~~~
 
 At PRESS START, hold Enter briefly, then release it. The input test used about a third of a second. To try New Game without saving, acknowledge the storage warning with Space, choose No with S, and confirm with Space. Select New Game and accept the offline leaderboard notice.
+
+To save progress, choose Yes at storage selection. With the default keyboard bindings, press L (X) at the typewriter, select a slot with L, move left to Yes and confirm with L. On restart, use the same user data folder, select storage and choose Load from the main menu.
 
 The repository contains build inputs, tools and investigation notes. Each contributor supplies their own disc image. Start with [AGENTS.md](AGENTS.md) for testing and review. The project uses [ReXGlue v0.12.0](https://github.com/rexglue/rexglue-sdk/releases/tag/v0.12.0). Original project files use the [BSD 3-Clause license](LICENSE). The SDK templates retain the [upstream notice](docs/LICENSE-ReXGlue.txt).

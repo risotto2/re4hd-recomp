@@ -58,8 +58,20 @@ Selecting a storage device at startup with an empty disposable profile produced 
 
 After the fight, walking near the foot of the stairs left Leon stationary with three rounds loaded. The host input helper continued receiving movement and map commands. Returning focus to the game and holding the map key for 750 ms left the same scene on screen. A debugger sample showed guest routine `0x82520CD0` polling for worker completion and a thread waiting for a critical section from callback routine `0x825944C0`. The samples showed different worker threads over time. The cause and reproducibility of the stall remain open.
 
+## First-house thread callbacks and typewriter verification
+
+On 2026-12-01 the ordinary Windows x64 Release build of 0f75b56 reproduced the Vulkan stall with timed keyboard input to the game window. From New Game, finish the encounter by the fireplace, return to the hall and approach the foot of the stairs. Turning and opening the map stopped working. The same build had opened the map earlier in that house.
+
+The matching map and thread stacks placed one worker inside a thread-exit callback under the guest critical section at `0x828EC244`. Another worker was waiting to enter that section from `0x825944C0`. Windows also reported a suspended worker. The translated entry routine at `0x82521B80` sets the word polled by `0x82520CD0` **before** calling the worker body. This corrects the earlier interpretation of that word. The caller was waiting for worker startup.
+
+The host now uses the existing cross-thread suspension mutex around the original callback dispatcher at `0x825944C0`. This lets the guest finish its callbacks and release the critical section before another thread can suspend it through `0x8258D680`. The test used media ID 50C2E4F8, version 0.0.0.7, verified disc and extraction, ReXGlue 0.12.0, Clang 20.1.8 and default graphics validation on the RTX 5050 Laptop GPU. With the change, the Vulkan run reached the upstairs window, landed outside, opened the map and reached the roadside typewriter without a debugger.
+
+Slot 01 in the disposable profile displayed Chapter 1-1 Typewriter, save 001, time 00:03:23, Round 01, Normal. After the game reported a successful save, the inventory showed two rounds loaded, 20 spare and a first aid spray. The process exited. On a fresh Direct3D 12 launch using the same profile, the title displayed its storage overwrite warning. After acknowledging it, Load still listed slot 01 with matching details. Loading restored Leon beside the same typewriter with the same inventory.
+
+A separate Direct3D 12 New Game reached the house fight and the stairs. Leon was killed during the replay. Choosing Continue restored him to the opening forest checkpoint with ten rounds loaded. The upstairs window exit was verified on Vulkan.
+
 ## Roadmap
 
-1. Repeat the post-fight route on a normal Release build and compare the two backends at the stairs. If the stall recurs, trace which worker must signal completion at guest `0x82520CD0`.
-2. Use a disposable profile to save at the first available typewriter, restart the executable, load the slot and verify the restored location and inventory.
+1. Continue from the Chapter 1-1 typewriter to the village encounter and verify that control returns when the encounter ends.
+2. Track scheduling stalls over repeated launches and capture the callback owner and the requesting thread if one recurs.
 3. Repeat the route with a physical controller and record startup reliability over multiple cold launches.
